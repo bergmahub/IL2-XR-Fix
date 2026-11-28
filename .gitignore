@@ -1,0 +1,10 @@
+build/
+bin/
+dist/
+logs/
+layer/framework/dispatch.gen.*
+**/__pycache__/
+*.pyc
+.vs/
+out/
+CMakeUserPresets.json

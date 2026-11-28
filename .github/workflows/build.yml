@@ -1,0 +1,70 @@
+# Builds the layer, runs the unit test and packages the release zip on every push / pull request.
+# Pushing a tag like v1.0.0 additionally publishes a GitHub Release with the zip and its SHA256 attached.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Configure
+        shell: pwsh
+        # No -G: CMake picks the newest Visual Studio installed on the runner.
+        run: cmake -S . -B build -A x64 -DPython3_EXECUTABLE="$env:pythonLocation\python.exe"
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Unit test
+        run: ctest -C Release --test-dir build --output-on-failure
+
+      - name: Check tag matches layer version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path layer\layer.h -Pattern 'VersionString = "([^"]+)"').Matches[0].Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match VersionString $v in layer\layer.h" }
+
+      - name: Package
+        shell: pwsh
+        run: ./scripts/Package-Release.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IL2-XR-Fix
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: IL2-XR-Fix
+          path: dist
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/* --repo "${{ github.repository }}" --title "IL2-XR-Fix ${{ github.ref_name }}" --generate-notes
