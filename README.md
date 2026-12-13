@@ -8,6 +8,12 @@ It is a small OpenXR API layer. It does not modify any game files.
 
 > Unofficial. Not affiliated with or endorsed by 1C Game Studios, Jetcat Games or Valve.
 
+> **Update: IL-2 8.002 fixes this in the game itself.** Update 8.002 says it fixed "a mismatch between the viewing
+> directions of the left and right eyes on certain VR headsets". Tested on a Steam Frame through OpenComposite on
+> 2026-12-13: with the layer's correction off, the reticle fuses and the cross-eyed feeling is gone. **If you are on
+> IL-2 8.002 or later you don't need this layer.** Run `Uninstall.bat`, or set `fov_mode=off` in `settings.ini`.
+> It is only useful on older IL-2 versions.
+
 ## Requirements
 
 - Windows 10/11, 64-bit.

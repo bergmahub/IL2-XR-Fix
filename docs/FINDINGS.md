@@ -105,3 +105,13 @@ test protocol in DEVELOPING.md. Pixel cost with the Steam Frame's FOV (unit-test
 - Open: a very slight skew when pitching the head, cause unknown. SteamVR's reported eye separation varies between
   sessions (53–67 mm) while the Frame's dial reads 64 mm; that may explain the occasional `or_ipd` touch-ups and is
   worth raising with Valve/SteamVR, since the layer can't tell which value is right.
+
+## Run 6: 2026-12-13, IL-2 Update 8.002, fov_mode=off, 39,773 frames, SteamVR/OpenXR 2.19.7
+- Update 8.002's notes say it fixed "a mismatch between the viewing directions of the left and right eyes on
+  certain VR headsets". OpenComposite's `openvr_api.dll` survived the update.
+- Layer installed (v1.0.0) with `fov_mode=off`, so it only logged. The runtime FOV is unchanged: vertical centre
+  L−R = −0.578°, views parallel. SteamVR reported 64.30 mm eye separation.
+- **Result: the reticle fuses and there is no cross-eyed feeling without the correction.** IL-2 8.002 now handles
+  per-eye vertical frustums itself, so the layer is no longer needed on 8.002 or later.
+- This can't be seen in the log: OpenComposite submits the runtime FOV whatever the game rendered. The test is
+  visual only.
